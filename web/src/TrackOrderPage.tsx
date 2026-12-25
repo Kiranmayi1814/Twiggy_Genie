@@ -409,22 +409,53 @@ export default function TrackOrderPage({
               ) : (
                 STAGES.map((stage, idx) => {
                   const ev = historyByStatus.get(stage.key);
-                  const done = currentStageIdx > idx || (currentStageIdx === idx && stage.key === 'DELIVERED');
-                  const active = currentStageIdx === idx && stage.key !== 'DELIVERED';
-                  const icon = done ? '✓' : active ? '●' : '○';
+                  const done = currentStageIdx >= idx;
+                  const icon = done ? '✓' : '○';
                   return (
                     <div
                       key={stage.key}
                       style={{
                         display: 'flex',
                         justifyContent: 'space-between',
-                        fontSize: 13,
-                        color: done ? 'var(--green)' : active ? 'var(--accent-hover)' : 'var(--muted)',
-                        fontWeight: done || active ? 600 : 400,
+                        alignItems: 'center',
+                        padding: '8px 10px',
+                        borderRadius: 10,
+                        background: done ? '#f0fdf4' : 'transparent',
+                        border: done ? '1px solid #bbf7d0' : '1px solid transparent',
                       }}
                     >
-                      <span>{icon} {stage.label}</span>
-                      <span style={{ fontSize: 11 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span
+                          style={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: '50%',
+                            display: 'inline-grid',
+                            placeItems: 'center',
+                            fontWeight: 800,
+                            fontSize: 13,
+                            background: done ? '#16a34a' : '#e2e8f0',
+                            color: done ? '#ffffff' : '#64748b',
+                          }}
+                        >
+                          {icon}
+                        </span>
+                        <div>
+                          <div
+                            style={{
+                              fontSize: 13,
+                              color: done ? '#15803d' : '#64748b',
+                              fontWeight: done ? 700 : 500,
+                            }}
+                          >
+                            {stage.label}
+                          </div>
+                          <div style={{ fontSize: 11.5, color: done ? '#16a34a' : '#94a3b8' }}>
+                            {ev ? ev.message : stage.desc}
+                          </div>
+                        </div>
+                      </div>
+                      <span style={{ fontSize: 11, color: done ? '#15803d' : '#94a3b8', whiteSpace: 'nowrap' }}>
                         {ev ? new Date(ev.timestamp).toLocaleTimeString() : ''}
                       </span>
                     </div>

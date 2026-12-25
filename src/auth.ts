@@ -273,6 +273,42 @@ export function createEvalUser(profile: {
   return { user, token: signToken(id) };
 }
 
+export function getOrCreateGuestDemoUser(): { user: User; token: string } {
+  const db = getDb();
+  const demoEmail = 'demo@twiggy.local';
+  const existing = db
+    .prepare('SELECT * FROM users WHERE email = ?')
+    .get(demoEmail) as UserRow | undefined;
+
+  if (existing) {
+    return { user: rowToUser(existing), token: signToken(existing.id) };
+  }
+
+  const city = 'Bengaluru';
+  const coords = getCityCoords(city);
+  const id = 'DEMO-FOODIE';
+  const now = new Date().toISOString();
+
+  db.prepare(
+    `INSERT INTO users (id, email, password_hash, name, role, restaurant_id, phone, city, address, lat, lng, diet, allergens_json, budget, is_eval, created_at)
+     VALUES (?, ?, ?, ?, 'customer', NULL, '', ?, ?, ?, ?, 'veg', ?, 500, 0, ?)`
+  ).run(
+    id,
+    demoEmail,
+    hashPassword(crypto.randomBytes(24).toString('hex')),
+    'Guest Foodie',
+    city,
+    coords.defaultAddress,
+    coords.lat,
+    coords.lng,
+    JSON.stringify(['peanut']),
+    now
+  );
+
+  const user = getUserById(id)!;
+  return { user, token: signToken(id) };
+}
+
 export function updateUserProfile(
   userId: string,
   updates: {

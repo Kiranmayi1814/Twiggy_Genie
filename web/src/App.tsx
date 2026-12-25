@@ -3823,128 +3823,86 @@ export default function App() {
           })()}
         </section>
 
-        {/* Right Sidebar: Live Cart & Orders (customers only) */}
+        {/* Right Sidebar: Live Cart (customers only) */}
         {user.role !== 'restaurant' && (
           <aside className="panel">
           <div className="panel-header">
-            <div style={{ display: 'flex', gap: 8 }}>
-              <button
-                className={`btn btn-sm ${sidebarTab === 'cart' ? 'btn-primary' : ''}`}
-                onClick={() => setSidebarTab('cart')}
+            <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+              <span
+                className="btn btn-sm btn-primary"
+                style={{ cursor: 'default' }}
               >
                 <ShoppingBag size={14} /> Cart ({cart?.item_count ?? 0})
-              </button>
-              <button
-                className={`btn btn-sm ${sidebarTab === 'orders' ? 'btn-primary' : ''}`}
-                onClick={() => setSidebarTab('orders')}
-              >
-                <Package size={14} /> Orders ({orders.length})
-              </button>
+              </span>
             </div>
           </div>
 
           <div className="sidebar-body">
-            {sidebarTab === 'cart' ? (
-              !cart || cart.items.length === 0 ? (
-                <div style={{ textAlign: 'center', color: 'var(--muted)', marginTop: 40, fontSize: 13 }}>
-                  Your cart is empty. Add dishes from Explore or ask Genie!
-                </div>
-              ) : (
-                <>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: 14 }}>{cart.restaurant?.name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                        {cart.restaurant?.city} · ETA ~{cart.estimated_eta_minutes} mins
-                      </div>
-                    </div>
-                    <button className="btn btn-sm btn-danger" onClick={clearUserCart}>
-                      <Trash2 size={13} /> Clear
-                    </button>
-                  </div>
-
-                  {cart.items.map((item) => (
-                    <div key={item.dish_id} className="cart-item">
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontWeight: 600 }}>{item.name}</div>
-                        <div style={{ fontSize: 12, color: 'var(--muted)' }}>
-                          ₹{item.unit_price} × {item.quantity} = ₹{item.line_total}
-                        </div>
-                      </div>
-                      <div className="qty-box">
-                        <button className="qty-btn" onClick={() => updateQty(item.dish_id, item.quantity - 1)}>
-                          -
-                        </button>
-                        <span>{item.quantity}</span>
-                        <button className="qty-btn" onClick={() => updateQty(item.dish_id, item.quantity + 1)}>
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-
-                  <div style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Subtotal</span>
-                      <span>₹{cart.subtotal}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>GST (5%)</span>
-                      <span>₹{cart.tax_amount}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                      <span>Delivery Fee</span>
-                      <span>{cart.delivery_fee === 0 ? 'FREE' : `₹${cart.delivery_fee}`}</span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 15, marginTop: 4 }}>
-                      <span>Total</span>
-                      <span>₹{cart.total}</span>
-                    </div>
-                  </div>
-
-                  <button
-                    className="btn btn-primary"
-                    style={{ justifyContent: 'center' }}
-                    onClick={openCheckout}
-                  >
-                    Proceed to Checkout (₹{cart.total})
-                  </button>
-                </>
-              )
-            ) : orders.length === 0 ? (
+            {!cart || cart.items.length === 0 ? (
               <div style={{ textAlign: 'center', color: 'var(--muted)', marginTop: 40, fontSize: 13 }}>
-                No orders placed yet.
+                Your cart is empty. Add dishes from Explore or ask Genie!
               </div>
             ) : (
-              orders.map((o) => (
-                <div key={o.id} className="order-card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong>{o.id}</strong>
-                    <span className={`status-badge ${o.status}`}>{o.status}</span>
-                  </div>
-                  <div style={{ color: 'var(--muted)', fontSize: 12 }}>{o.restaurant_name}</div>
+              <>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    {o.items.map((i) => `${i.quantity}x ${i.name}`).join(', ')} — <strong>₹{o.total}</strong>
+                    <div style={{ fontWeight: 700, fontSize: 14 }}>{cart.restaurant?.name}</div>
+                    <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                      {cart.restaurant?.city} · ETA ~{cart.estimated_eta_minutes} mins
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                    <button
-                      className="btn btn-sm"
-                      onClick={() => {
-                        localStorage.setItem('twiggy_tracked_order_id', o.id);
-                        setTrackedOrder(o);
-                        setActiveTab('track');
-                      }}
-                    >
-                      Track
-                    </button>
-                    {['PLACED', 'ACCEPTED', 'PREPARING'].includes(o.status) && (
-                      <button className="btn btn-sm btn-danger" onClick={() => setCancelTargetOrder(o)}>
-                        Cancel
+                  <button className="btn btn-sm btn-danger" onClick={clearUserCart}>
+                    <Trash2 size={13} /> Clear
+                  </button>
+                </div>
+
+                {cart.items.map((item) => (
+                  <div key={item.dish_id} className="cart-item">
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 600 }}>{item.name}</div>
+                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>
+                        ₹{item.unit_price} × {item.quantity} = ₹{item.line_total}
+                      </div>
+                    </div>
+                    <div className="qty-box">
+                      <button className="qty-btn" onClick={() => updateQty(item.dish_id, item.quantity - 1)}>
+                        -
                       </button>
-                    )}
+                      <span>{item.quantity}</span>
+                      <button className="qty-btn" onClick={() => updateQty(item.dish_id, item.quantity + 1)}>
+                        +
+                      </button>
+                    </div>
+                  </div>
+                ))}
+
+                <div style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Subtotal</span>
+                    <span>₹{cart.subtotal}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>GST (5%)</span>
+                    <span>₹{cart.tax_amount}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span>Delivery Fee</span>
+                    <span>{cart.delivery_fee === 0 ? 'FREE' : `₹${cart.delivery_fee}`}</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 15, marginTop: 4 }}>
+                    <span>Total</span>
+                    <span>₹{cart.total}</span>
                   </div>
                 </div>
-              ))
+
+                <button
+                  className="btn btn-primary"
+                  style={{ justifyContent: 'center' }}
+                  onClick={openCheckout}
+                >
+                  Proceed to Checkout (₹{cart.total})
+                </button>
+              </>
             )}
           </div>
         </aside>

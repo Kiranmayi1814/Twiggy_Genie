@@ -9,6 +9,7 @@ import {
   authenticateBearer,
   createEvalUser,
   deleteSavedAddress,
+  getOrCreateGuestDemoUser,
   listSavedAddresses,
   loginUser,
   requireAuth,
@@ -151,6 +152,15 @@ export function createApp() {
       res.json(result);
     } catch {
       res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid email or password.' });
+    }
+  });
+
+  // Persistent Guest Demo account — never creates a duplicate random user or loses orders
+  app.post('/api/auth/guest-demo', (_req, res) => {
+    try {
+      res.json(getOrCreateGuestDemoUser());
+    } catch (err) {
+      res.status(500).json({ error: 'DEMO_ERROR', message: String(err) });
     }
   });
 
@@ -703,7 +713,10 @@ const isMain =
 if (isMain) {
   const port = Number(process.env.PORT ?? 3000);
   const app = createApp();
-  startOrderSimulator();
+  // Manual restaurant-owner status control by default; opt-in demo simulator via ENABLE_ORDER_SIMULATOR=true
+  if (process.env.ENABLE_ORDER_SIMULATOR === 'true') {
+    startOrderSimulator();
+  }
   app.listen(port, () => {
     console.log(`Twiggy Genie server running at http://localhost:${port}`);
     console.log(`MCP Streamable HTTP endpoint: http://localhost:${port}/mcp`);

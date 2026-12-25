@@ -189,25 +189,8 @@ export default function AuthPage({ onAuthenticated }: AuthPageProps) {
     setError('');
     setLoading(true);
     try {
-      const savedGuestToken = localStorage.getItem('twiggy_guest_token');
-      if (savedGuestToken) {
-        try {
-          const me = await apiFetch<{ user: User }>('/api/auth/me', savedGuestToken);
-          onAuthenticated(savedGuestToken, me.user, true);
-          return;
-        } catch {
-          localStorage.removeItem('twiggy_guest_token');
-        }
-      }
-      const res = await apiFetch<{ user: User; token: string }>('/api/eval/token', null, {
+      const res = await apiFetch<{ user: User; token: string }>('/api/auth/guest-demo', null, {
         method: 'POST',
-        body: JSON.stringify({
-          diet: 'veg',
-          allergens: ['peanut'],
-          city: 'Bengaluru',
-          budget: 500,
-          name: 'Guest Foodie',
-        }),
       });
       localStorage.setItem('twiggy_guest_token', res.token);
       onAuthenticated(res.token, res.user, true);
