@@ -1,3 +1,4 @@
+
 export type DietType = 'veg' | 'jain' | 'eggetarian' | 'nonveg';
 
 export type PaymentMethod = 'UPI' | 'COD' | 'CARD' | 'CREDIT_CARD' | 'DEBIT_CARD' | 'NETBANKING' | 'WALLET';
@@ -199,6 +200,11 @@ export interface RestaurantAdminDashboard {
   history: RestaurantAdminHistoryItem[];
 }
 
+// Backend API base URL
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || ''
+).replace(/\/+$/, '');
+
 export async function apiFetch<T>(
   path: string,
   token: string | null,
@@ -208,11 +214,33 @@ export async function apiFetch<T>(
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> | undefined),
   };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch(path, { ...options, headers });
+
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const url = `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+
+  const res = await fetch(url, {
+    ...options,
+    headers,
+  });
+
+  const contentType = res.headers.get('content-type') || '';
+
+  if (!contentType.includes('application/json')) {
+    const responseText = await res.text();
+
+    throw new Error(
+      `API returned non-JSON response (${res.status}). URL: ${url}. Response: ${responseText.slice(0, 200)}`
+    );
+  }
+
   const data = await res.json();
+
   if (!res.ok) {
     throw new Error(data.message || data.error || `HTTP ${res.status}`);
   }
+
   return data as T;
 }
