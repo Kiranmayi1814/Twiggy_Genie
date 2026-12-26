@@ -42,15 +42,15 @@ function buildUpiUri(paymentId: string, amount: number): { upiUri: string | null
   if (!merchantUpi) {
     return { upiUri: null, merchantConfigured: false };
   }
-  const params = new URLSearchParams({
-    pa: merchantUpi,
-    pn: merchantName,
-    am: amount.toFixed(2),
-    cu: 'INR',
-    tr: paymentId,
-    tn: `Twiggy Order ${paymentId}`,
-  });
-  return { upiUri: `upi://pay?${params.toString()}`, merchantConfigured: true };
+  // Use encodeURIComponent (spaces as %20, not +) for strict compatibility with PhonePe, GPay, and Paytm.
+  const qs = [
+    `pa=${encodeURIComponent(merchantUpi)}`,
+    `pn=${encodeURIComponent(merchantName)}`,
+    `am=${amount.toFixed(2)}`,
+    `cu=INR`,
+    `tn=${encodeURIComponent(`Twiggy Order ${paymentId}`)}`,
+  ].join('&');
+  return { upiUri: `upi://pay?${qs}`, merchantConfigured: true };
 }
 
 async function attachQrFields(record: PaymentRecord): Promise<PaymentRecord> {
